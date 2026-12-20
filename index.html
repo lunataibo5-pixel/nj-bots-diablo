@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PANEL D!ABLO</title>
+<style>
+body {
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+.panel {
+  max-width: 400px;
+  margin: auto;
+  padding: 22px;
+  border: 2px solid red;
+  border-radius: 15px;
+  background: #171717;
+}
+h1 { color: red; }
+input, select, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #555;
+  font-size: 16px;
+}
+button {
+  background: red;
+  color: white;
+  font-weight: bold;
+  border: none;
+}
+#estado { color: #ff4444; }
+</style>
+</head>
+<body>
+<div class="panel">
+<h1>🔥 PANEL D!ABLO 🔥</h1>
+<p>BOTS DE D!ABLO</p>
+
+<input id="party" placeholder="Código de PARTY">
+
+<input id="cantidad" type="number"
+value="100" min="1" max="100">
+
+<select id="region">
+<option>SA EAST 1</option>
+<option>SA EAST 2</option>
+<option>SA WEST</option>
+<option>NA</option>
+<option>EUROPE</option>
+</select>
+
+<select id="modo">
+<option>FOLLOW</option>
+<option>FEED</option>
+<option>FARM</option>
+</select>
+
+<button onclick="activar()">ACTIVAR</button>
+<button onclick="desactivar()">DESACTIVAR</button>
+
+<h3 id="estado">ESTADO: APAGADO</h3>
+</div>
+
+<script>
+async function activar() {
+  const party = document.getElementById("party").value.trim();
+  const cantidad = Number(document.getElementById("cantidad").value);
+  const estado = document.getElementById("estado");
+
+  if (!party || !Number.isInteger(cantidad) ||
+      cantidad < 1 || cantidad > 100) {
+    estado.innerText = "REVISÁ LOS DATOS";
+    return;
+  }
+
+  estado.innerText = "CONECTANDO AL SERVIDOR...";
+
+  try {
+    const r = await fetch("/api/start", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        party: party,
+        amount: cantidad,
+        region: document.getElementById("region").value,
+        mode: document.getElementById("modo").value
+      })
+    });
+
+    const data = await r.json();
+    estado.innerText = r.ok
+      ? "SOLICITUD RECIBIDA - BOTS NO CONECTADOS"
+      : "ERROR: " + (data.error || "SOLICITUD RECHAZADA");
+
+  } catch (e) {
+    estado.innerText = "ERROR DE CONEXIÓN";
+  }
+}
+
+async function desactivar() {
+  const estado = document.getElementById("estado");
+
+  try {
+    const r = await fetch("/api/stop", {method: "POST"});
+    estado.innerText = r.ok
+      ? "ESTADO: APAGADO"
+      : "ERROR AL DETENER";
+  } catch {
+    estado.innerText = "ERROR DE CONEXIÓN";
+  }
+}
+</script>
+</body>
+</html>
